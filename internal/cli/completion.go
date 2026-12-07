@@ -120,7 +120,7 @@ func fishScript() string {
 	).Replace(`# gitverse completion fish > ~/.config/fish/completions/gitverse.fish
 complete -c gitverse -f
 {{FLAGS}}complete -c gitverse -f -n '__fish_use_subcommand' -a completion -d '{{DESC}}'
-complete -c gitverse -f -n '__fish_seen_subcommand_from completion' -a '{{SHELLS}}'
+complete -c gitverse -f -n '__fish_seen_subcommand_from completion; and not __fish_seen_subcommand_from {{SHELLS}}' -a '{{SHELLS}}'
 `)
 }
 
