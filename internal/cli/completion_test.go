@@ -96,6 +96,9 @@ func TestCompletionSyntax(t *testing.T) {
 			}
 			out, err := exec.Command(bin, tt.args(filepath.ToSlash(path))...).CombinedOutput()
 			if err != nil {
+				if tt.bin == "bash" && strings.Contains(string(out), "execvpe(/bin/bash) failed") {
+					t.Skipf("WSL bash shim has no installed distro: %s", strings.TrimSpace(string(out)))
+				}
 				t.Errorf("%s syntax check failed: %v\n%s", tt.bin, err, out)
 			}
 		})
@@ -165,5 +168,10 @@ func TestRunCompletion(t *testing.T) {
 	defer func() { os.Stdout = stdout }()
 	if err := Run([]string{"completion", "bash"}, "test"); err != nil {
 		t.Errorf("Run(completion bash) error: %v", err)
+	}
+	for _, helpFlag := range []string{"--help", "-h"} {
+		if err := Run([]string{"completion", helpFlag}, "test"); err != nil {
+			t.Errorf("Run(completion %s) error: %v", helpFlag, err)
+		}
 	}
 }

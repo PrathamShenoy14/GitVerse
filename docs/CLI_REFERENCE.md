@@ -28,10 +28,18 @@ echo 'source <(gitverse completion bash)' >> ~/.bashrc
 
 ### Zsh
 
-Requires `compinit` to be enabled. Install the script, then restart the shell:
+Create a user-writable completions directory, add it to `fpath` before `compinit` in `~/.zshrc`, write `_gitverse`, and restart your shell:
 
 ```zsh
-gitverse completion zsh > "${fpath[1]}/_gitverse"
+mkdir -p ~/.zsh/completions
+gitverse completion zsh > ~/.zsh/completions/_gitverse
+```
+
+Add the following to `~/.zshrc`:
+
+```zsh
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
 ```
 
 Alternatively, add this to `~/.zshrc` after `compinit`:
@@ -43,6 +51,7 @@ source <(gitverse completion zsh)
 ### Fish
 
 ```fish
+mkdir -p ~/.config/fish/completions
 gitverse completion fish > ~/.config/fish/completions/gitverse.fish
 ```
 
@@ -52,6 +61,8 @@ gitverse completion fish > ~/.config/fish/completions/gitverse.fish
 # Current session
 gitverse completion powershell | Out-String | Invoke-Expression
 
-# Persist
+# Persist (create the profile directory if it does not exist yet)
+$profileDir = Split-Path -Parent $PROFILE
+if (-not (Test-Path $profileDir)) { New-Item -ItemType Directory -Force -Path $profileDir | Out-Null }
 Add-Content $PROFILE 'gitverse completion powershell | Out-String | Invoke-Expression'
 ```
